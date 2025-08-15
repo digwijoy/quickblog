@@ -1,23 +1,23 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router'
-import axios from 'axios';
+import { useNavigate } from 'react-router';
+import api from '../utils/api';
 import toast from 'react-hot-toast';
-
-axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
 const AppContext = createContext();
 
-export const AppProvider = ({ children }) => {
+export function useAppContext() {
+    return useContext(AppContext);
+}
 
+export function AppProvider({ children }) {
     const navigate = useNavigate();
-
     const [token, setToken] = useState(null);
     const [blogs, setBlogs] = useState([]);
     const [input, setInput] = useState("");
 
     const fetchBlogs = async () => {
         try {
-            const { data } = await axios.get('/api/blog/all');
+            const { data } = await api.get('/api/blog/all');
             data.success ? setBlogs(data.blogs) : toast.error(data.message);
         } catch (error) {
             toast.error(error.message);
@@ -29,9 +29,11 @@ export const AppProvider = ({ children }) => {
         const token = localStorage.getItem('token');
         if (token) {
             setToken(token);
-            axios.defaults.headers.common['Authorization'] = `${token}`;
+            api.defaults.headers.common['Authorization'] = `${token}`;
         }
-    }, []); const value = {
+    }, []);
+
+    const value = {
         token,
         setToken,
         blogs,
@@ -39,7 +41,7 @@ export const AppProvider = ({ children }) => {
         input,
         setInput,
         navigate,
-        axios,
+        api,
         fetchBlogs
     };
 
@@ -48,9 +50,4 @@ export const AppProvider = ({ children }) => {
             {children}
         </AppContext.Provider>
     );
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const useAppContext = () => {
-    return useContext(AppContext);
 }

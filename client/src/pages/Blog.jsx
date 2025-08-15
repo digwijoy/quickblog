@@ -5,14 +5,12 @@ import Navbar from '../components/Navbar';
 import moment from 'moment';
 import Footer from '../components/Footer';
 import Loader from '../components/Loader';
-import { useAppContext } from '../context/AppContext';
 import toast from 'react-hot-toast';
+import api from '../utils/api';  // <-- import axios instance
 
 const Blog = () => {
 
-    const { id } = useParams()
-
-    const { axios } = useAppContext()
+    const { id } = useParams();
 
     const [data, setData] = useState(null);
     const [comments, setComments] = useState([]);
@@ -22,16 +20,16 @@ const Blog = () => {
 
     const fetchBlogData = async () => {
         try {
-            const { data } = await axios.get(`/api/blog/${id}`);
+            const { data } = await api.get(`/api/blog/${id}`);
             data.success ? setData(data.blog) : toast.error(data.message);
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.message);
         }
     }
 
     const fetchComments = async () => {
         try {
-            const { data } = await axios.post('/api/blog/comments', { blogId: id });
+            const { data } = await api.post('/api/blog/comments', { blogId: id });
             if (data.success) {
                 setComments(data.comments);
             } else {
@@ -45,12 +43,11 @@ const Blog = () => {
     const addComment = async (e) => {
         e.preventDefault();
         try {
-            const { data } = await axios.post('/api/blog/add-comment', { blog: id, name, content });
+            const { data } = await api.post('/api/blog/add-comment', { blog: id, name, content });
             if (data.success) {
                 toast.success(data.message);
                 setName('');
                 setContent('');
-                // Refresh comments to show the new comment if it's approved
                 fetchComments();
             } else {
                 toast.error(data.message);
@@ -64,14 +61,14 @@ const Blog = () => {
         fetchBlogData();
         fetchComments();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, []);
 
     return data ? (
         <div className='relative'>
             <img src={assets.gradientBackground} alt="" className='absolute -top-50 -z-1 opacity-50' />
             <Navbar />
             <div className='text-center mt-20 text-gray-600'>
-                <p className='text-primary py-4 font-medium'>Punlished on {moment(data.createdAt).format('MMMM Do YYYY')}</p>
+                <p className='text-primary py-4 font-medium'>Published on {moment(data.createdAt).format('MMMM Do YYYY')}</p>
                 <h1 className='text-2xl sm:text-5xl font-semibold max-w-2xl mx-auto text-gray-800'>{data.title}</h1>
                 <h2 className='my-5 max-w-lg truncate mx-auto'>{data.subTitle}</h2>
                 <p className='inline-block py-1 px-4 rounded-full mb-6 border text-sm border-primary/35 bg-primary/5 font-medium text-primary'>John Done</p>
@@ -79,9 +76,8 @@ const Blog = () => {
 
             <div className='mx-5 max-w-5xl md:mx-auto my-10 mt-6'>
                 <img src={data.image} alt="" className='rounded-3xl mb-5' />
-                <div className='rich-text max-w-3xl mx-auto' dangerouslySetInnerHTML={{ __html: data.description }}>
+                <div className='rich-text max-w-3xl mx-auto' dangerouslySetInnerHTML={{ __html: data.description }} />
 
-                </div>
                 {/* Comment Section */}
                 <div className='mt-14 mb-10 max-w-3xl mx-auto'>
                     <p className='font-semibold mb-4'>Comments ({comments.length})</p>
@@ -103,8 +99,21 @@ const Blog = () => {
                 <div className='max-w-3xl mx-auto'>
                     <p className='font-semibold mb-4'>Add your comment</p>
                     <form onSubmit={addComment} className='flex flex-col items-start gap-4 max-w-lg'>
-                        <input onChange={(e) => setName(e.target.value)} value={name} type="text" placeholder='Name' required className='w-full p-2 border border-gray-300 rounded outline-none' />
-                        <textarea onChange={(e) => setContent(e.target.value)} value={content} placeholder='Comment' className='w-full p-2 border border-gray-300 rounded outline-none h-48' required></textarea>
+                        <input
+                            onChange={(e) => setName(e.target.value)}
+                            value={name}
+                            type="text"
+                            placeholder='Name'
+                            required
+                            className='w-full p-2 border border-gray-300 rounded outline-none'
+                        />
+                        <textarea
+                            onChange={(e) => setContent(e.target.value)}
+                            value={content}
+                            placeholder='Comment'
+                            className='w-full p-2 border border-gray-300 rounded outline-none h-48'
+                            required
+                        ></textarea>
                         <button type="submit" className='bg-primary text-white rounded p-2 px-8 hover:scale-102 transition-all cursor-pointer'>Submit</button>
                     </form>
                 </div>
@@ -120,9 +129,8 @@ const Blog = () => {
                 </div>
             </div>
             <Footer />
-
         </div>
     ) : <Loader />
 }
 
-export default Blog
+export default Blog;

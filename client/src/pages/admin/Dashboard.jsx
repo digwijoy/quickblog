@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { assets } from '../../assets/assets'
 import BlogTableItem from '../../components/admin/BlogTableItem'
-import { useAppContext } from '../../context/AppContext'
 import toast from 'react-hot-toast'
+import api from '../../utils/api'   // ✅ import axios instance
 
 const Dashboard = () => {
 
@@ -13,11 +13,9 @@ const Dashboard = () => {
     recentBlogs: []
   })
 
-  const {axios} = useAppContext()
-
   const fetchDashboard = async () => {
     try {
-      const { data } = await axios.get('/api/admin/dashboard');
+      const { data } = await api.get('/api/admin/dashboard');
       data.success ? setDashboardData(data.dashboardData) : toast.error(data.message);
     } catch (error) {
       toast.error(error.message);
@@ -26,13 +24,13 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchDashboard()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className='flex-1 p-4 md:p-10 bg-blue-50/50'>
       <div className='flex flex-wrap gap-4'>
-        
+
         <div className='flex items-center gap-4 bg-white p-4 min-w-58 rounded shadow cursor-pointer hover:scale-105 transition-all'>
           <img src={assets.dashboard_icon_1} alt="" />
           <div>
@@ -77,9 +75,14 @@ const Dashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {dashboardData.recentBlogs.map((blog, index) => {
-                return <BlogTableItem key={blog._id} blog={blog} fetchBlogs={fetchDashboard} index={index + 1} />
-              })}
+              {dashboardData.recentBlogs.map((blog, index) => (
+                <BlogTableItem
+                  key={blog._id}
+                  blog={blog}
+                  fetchBlogs={fetchDashboard}  // you already used the same function, this is okay
+                  index={index + 1}
+                />
+              ))}
             </tbody>
           </table>
         </div>
